@@ -1,0 +1,36 @@
+artifact_path: /mlruns/2/models/m-dc9e640ce2d3468fad12c71e5d778188/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.13.3
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.10.0
+is_signature_from_type_hint: false
+mlflow_version: 3.6.0
+model_id: m-dc9e640ce2d3468fad12c71e5d778188
+model_size_bytes: 4203
+model_uuid: m-dc9e640ce2d3468fad12c71e5d778188
+prompts: null
+run_id: 8dd29a9c05564723a8d2bf515786ad6a
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "long", "name": "tenure_months", "required": true}, {"type":
+    "double", "name": "monthly_charges", "required": true}, {"type": "string", "name":
+    "contract", "required": true}, {"type": "string", "name": "internet_service",
+    "required": true}, {"type": "long", "name": "support_calls", "required": true}]'
+  outputs: '[{"type": "long", "required": true}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-17 12:00:15.394295'
