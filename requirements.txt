@@ -1,7 +1,9 @@
-﻿mlflow==3.6.0
-scikit-learn
-pandas
-numpy==2.5.4
-psutil==7.1.2
-joblib
-tabulate
+fastapi==0.143.0
+uvicorn==0.54.0
+pandas==3.0.6
+scikit-learn==1.9.1
+joblib==1.6.0
+numpy==2.4.6
+scipy==1.17.1
+pydantic==2.14.0
+prometheus-client==0.26.0

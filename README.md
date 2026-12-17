@@ -1,50 +1,28 @@
-# AI381 Topic 5 – Customer Churn with MLflow
+# AI381 Lab 5 starter · a working Lab 3 service
 
-This package uses the two supplied course datasets:
-- `data/churn_v1.csv`: training data (1,200 rows)
-- `data/churn_v2.csv`: separate evaluation data (1,500 rows)
+Need an Azure account, or trouble creating one? See the page "Getting Azure access for the labs" on e-learning.
 
-The scripts harmonize `monthly_charges` / `monthly_fee`, exclude `customer_id` from
-features, and define new customers as `tenure_months <= 12`.
+Dr. Tariq Al-Omari · AI381 Machine Learning Operations · JUST · Fall 2026/27
 
-## Setup
-```powershell
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-docker compose up -d
+Use this only if your own Lab 3 repository is not working. It contains a complete Lab 3 solution for the
+churn model: the tested FastAPI service and container from Lab 2, MLflow tracking with three candidates
+(`src/train/experiment.py`), the promotion gate (`src/train/promote.py`), Docker Compose with MLflow, and the
+training workflow that deploys to Azure Container Apps with OIDC. The full Lab 5 instructions, checkpoints
+and rubric are on e-learning. If you use this starter, say so in your video.
+
+## Run it
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt -r requirements-mlops.txt
+python -m src.train.train && pytest -q
+docker build -t churn-api:local .
 ```
-Open http://localhost:5001.
+For Lab 5 you need the image in GHCR: push to `main` once and let the `ci` workflow publish it, then make
+the package public (GitHub → Packages → Package settings → Change visibility).
 
-## Train three candidates
-```powershell
-python train.py
-```
-This logs Logistic Regression, Random Forest, and Gradient Boosting to experiment `churn`.
-It creates `model_comparison.csv` and logs parameters, metrics, data hashes, signature,
-and model artifacts.
-
-## Gate and promotion
-```powershell
-python promotion_gate.py
-```
-The gate is read-only. If the candidate is eligible and reviewed, run:
-```powershell
-python promote.py
-```
-Then verify:
-```powershell
-python verify_registry.py
-```
-Rollback only when intentionally required:
-```powershell
-python rollback.py
-```
-
-SLO: P95 <= 50 ms, following the Topic 5 worked example. The gate also requires new-customer
-F1 improvement and no overall-F1 regression once a champion exists.
-
-Note: The scripts have been syntax-checked in the prepared package, but must be run in
-the user's local Python environment against the user's live MLflow server to create the
-actual churn experiment and registry entries. The earlier Breast Cancer registry is
-separate and is not the churn deliverable.
+## What Lab 5 adds (your work)
+- minikube with metrics-server; a `deploy/` folder: Deployment with probes, requests and limits, Service, HPA,
+  Gateway API `HTTPRoute`, a restricted non-root security context
+- Argo CD syncing `deploy/`; CI updates the image tag by commit; a bad rollout and a rollback
+- `/metrics`, Prometheus and Grafana (install settings for minikube are in `monitoring/values.yaml`) with four panels, one SLO with an alert, a k6 or Locust load test
+- An Evidently drift report and `COST.md` for the same setup on AKS
