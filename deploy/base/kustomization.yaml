@@ -11,4 +11,4 @@ resources:
 images:
   - name: churn-api
     newName: ghcr.io/safaazreqat69-gif/ai381_mlflow_churn_final
-    newTag: "this-tag-does-not-exist"
+    newTag: "0117e15"
