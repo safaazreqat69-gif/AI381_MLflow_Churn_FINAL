@@ -1,0 +1,39 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: churn-api-slo
+  namespace: monitoring
+  labels:
+    release: monitoring
+    app: churn-api
+spec:
+  groups:
+    - name: churn-api.slo
+      rules:
+        - alert: ChurnAPIP95LatencyHigh
+          expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{path="/predict"}[5m]))) > 0.25
+          for: 5m
+          labels:
+            severity: warning
+            service: churn-api
+          annotations:
+            summary: Churn API P95 prediction latency is above 250ms
+            description: The five-minute P95 latency for /predict has exceeded the 250ms SLO threshold for at least five minutes.
+        - alert: ChurnAPIHigh5xxRate
+          expr: (sum(rate(http_requests_total{path="/predict",status=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total{path="/predict"}[5m])), 0.001)) > 0.01
+          for: 5m
+          labels:
+            severity: critical
+            service: churn-api
+          annotations:
+            summary: Churn API 5xx rate is above 1 percent
+            description: More than one percent of prediction requests returned server errors over five minutes.
+        - alert: ChurnAPILessThanTwoAvailableReplicas
+          expr: kube_deployment_status_replicas_available{namespace="churn",deployment="churn-api"} < 2
+          for: 5m
+          labels:
+            severity: critical
+            service: churn-api
+          annotations:
+            summary: Fewer than two churn API replicas are available
+            description: The churn-api Deployment has had fewer than two available replicas for at least five minutes.
