@@ -1,9 +1,19 @@
-﻿# Churn API SLO
 
-- Availability target: 99% over 30 days.
-- Prediction latency target: P95 below 250 ms.
-- Warning alert: P95 exceeds 250 ms for 5 minutes.
-- Critical alert: fewer than 2 available replicas for 5 minutes.
+# Churn API Service Level Objectives
 
-Metrics are exposed through /metrics.
-These are project targets, not verified 30-day production measurements.
+| Indicator | Target |
+|---|---|
+| Non-5xx prediction responses | At least 99% |
+| P95 prediction latency | Below 300 ms |
+| Measurement window | 5 minutes |
+| Alert duration | 2 minutes |
+
+Prometheus evaluates the recording and alert rules
+defined in monitoring/slo-rules.yaml.
+
+Investigate CPU utilization, pod readiness, recent
+deployments and application errors when an alert fires.
+Revert a faulty deployment through Git when appropriate.
+
+These are configured objectives. Live compliance
+requires monitoring evidence.

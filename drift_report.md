@@ -1,20 +1,14 @@
-﻿# Drift Report
+# Simulated input drift
+Reference 1200 rows vs 500 shifted requests (seed 7).
 
-Status: Initial assessment.
+|Feature|Method|Score|Threshold|Drift|
+|---|---|---:|---:|---|
+|tenure_months|Wasserstein distance (normed)|1.0094|0.1|True|
+|monthly_charges|Wasserstein distance (normed)|0.6107|0.1|True|
+|contract|Jensen-Shannon distance|0.1272|0.1|True|
+|internet_service|Jensen-Shannon distance|0.0030|0.1|False|
+|support_calls|Jensen-Shannon distance|0.0478|0.1|False|
 
-Features monitored:
-- tenure_months
-- monthly_charges
-- contract
-- internet_service
-- support_calls
+The simulation shortens tenure, raises charges and changes contract mix. Check data quality and performance on labeled examples before retraining.
 
-Recommended method: Population Stability Index (PSI).
-
-Interpretation:
-- PSI below 0.10: low drift.
-- PSI 0.10 to 0.25: investigate.
-- PSI 0.25 or higher: significant drift.
-
-No current production dataset or measured PSI values were available.
-Therefore numerical drift is not yet quantified.
+[Evidently report](reports/drift_report.html)
