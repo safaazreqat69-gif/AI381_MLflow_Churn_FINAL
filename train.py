@@ -2,19 +2,19 @@ import hashlib
 import os
 import tempfile
 import time
-import numpy as np
-import pandas as pd
+
+import joblib
 import mlflow
 import mlflow.sklearn
-import joblib
-
+import numpy as np
+import pandas as pd
 from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from sklearn.pipeline import Pipeline
+from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
-from sklearn.metrics import f1_score, precision_score, recall_score
+from sklearn.metrics import f1_score
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 TRACKING_URI = "http://localhost:5001"
 EXPERIMENT_NAME = "churn"

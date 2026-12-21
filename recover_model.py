@@ -1,5 +1,6 @@
-import mlflow
 from pathlib import Path
+
+import mlflow
 
 model_id = "m-dc9e640ce2d3468fad12c71e5d778188"
 
