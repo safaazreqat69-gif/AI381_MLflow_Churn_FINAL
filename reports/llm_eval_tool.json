@@ -1,0 +1,53 @@
+{
+  "summary": {
+    "questions": 5,
+    "exact_match": 1.0,
+    "judge": 0.9,
+    "exact_by_language": {
+      "en": 1.0
+    },
+    "threshold": 0.7
+  },
+  "results": [
+    {
+      "id": "q13",
+      "lang": "en",
+      "type": "tool",
+      "exact": true,
+      "judge": 0.5,
+      "answer": "The churn probability for the customer is 0.827. This customer should be offered a one-year contract with a free Wi-Fi 7 router as they are a month-to-month customer with a churn probability above 0.6. [Source: file.md]"
+    },
+    {
+      "id": "q14",
+      "lang": "en",
+      "type": "tool",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "The churn probability for the customer is 0.022, which is below the threshold of 0.3. Therefore, no retention offer will be made for this customer. [Source: file.md]"
+    },
+    {
+      "id": "q15",
+      "lang": "en",
+      "type": "tool",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "The predicted churn probability for the customer is 0.923, which is above the threshold of 0.6. A retention offer will be made using the model version 8698b4d. [Source: file.md]"
+    },
+    {
+      "id": "q16",
+      "lang": "en",
+      "type": "tool",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "The churn probability for the customer is 0.161, which means there is a low risk of the customer leaving. The model version used for this prediction is 8698b4d. [Source: file.md]"
+    },
+    {
+      "id": "q17",
+      "lang": "en",
+      "type": "tool",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "The churn probability for the customer is 0.024, which is below 0.3. Therefore, no retention offer will be made for this customer. [Source: file.md]"
+    }
+  ]
+}
