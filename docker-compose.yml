@@ -1,6 +1,6 @@
-# Lab 3: MLflow tracking server + the API, on your laptop.
-#   docker compose up -d mlflow          then open http://localhost:5000
-#   docker compose up -d --build api     then curl http://localhost:8000/health
+
+# Lab 5/6: MLflow tracking server + Churn API
+
 services:
   mlflow:
     image: ghcr.io/mlflow/mlflow:v3.17.0
@@ -11,13 +11,17 @@ services:
       --serve-artifacts
     environment:
       MLFLOW_DISABLE_TELEMETRY: "true"
-    ports: ["5000:5000"]
-    volumes: ["mlflow-data:/mlflow"]
+    ports:
+      - "5001:5000"
+    volumes:
+      - "mlflow-data:/mlflow"
 
   api:
     build: .
-    ports: ["8000:8000"]
-    depends_on: [mlflow]
+    ports:
+      - "8001:8000"
+    depends_on:
+      - mlflow
 
 volumes:
   mlflow-data:

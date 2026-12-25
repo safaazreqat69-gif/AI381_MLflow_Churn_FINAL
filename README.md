@@ -1,28 +1,158 @@
-# AI381 Lab 5 starter · a working Lab 3 service
+# AI381 — Customer Churn MLOps and LLM Agent
 
-Need an Azure account, or trouble creating one? See the page "Getting Azure access for the labs" on e-learning.
+This repository contains the customer-churn ML service and its MLOps work, followed by a Lab 6 LLM-agent extension. Work is organized by lab so the original churn/MLOps implementation remains distinguishable from the LLM extension.
 
-Dr. Tariq Al-Omari · AI381 Machine Learning Operations · JUST · Fall 2026/27
+## Project overview
 
-Use this only if your own Lab 3 repository is not working. It contains a complete Lab 3 solution for the
-churn model: the tested FastAPI service and container from Lab 2, MLflow tracking with three candidates
-(`src/train/experiment.py`), the promotion gate (`src/train/promote.py`), Docker Compose with MLflow, and the
-training workflow that deploys to Azure Container Apps with OIDC. The full Lab 5 instructions, checkpoints
-and rubric are on e-learning. If you use this starter, say so in your video.
+- **Base service:** FastAPI customer-churn prediction API.
+- **Experiment tracking:** MLflow experiments, candidate comparison, promotion gate, model registry and lineage.
+- **Deployment and operations:** Docker/Minikube deployment, Kubernetes resources, Prometheus/Grafana monitoring, SLO rules and drift analysis.
+- **Lab 6 extension:** bilingual retrieval-augmented assistant, guarded LLM interactions, an explicit churn-prediction tool, golden-set evaluation, and LLM gateway metrics.
 
-## Run it
-```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt -r requirements-mlops.txt
-python -m src.train.train && pytest -q
-docker build -t churn-api:local .
+## Lab 6 — LLM and Agent Extension
+
+### Architecture
+
+```text
+User question
+    |
+    v
+Input guardrails
+(length, PII, prompt-injection checks; English and Arabic)
+    |
+    v
+Agent
+    |-------------------------------|
+    |                               |
+    v                               v
+Knowledge retrieval             Churn intent detector
+(RAG over project docs)             |
+    |                               v
+    v                         predict_churn tool
+LLM response                        |
+    |                               v
+    |                         FastAPI churn API
+    |                               |
+    |-------------------------------|
+                    |
+                    v
+          Answer with retrieved
+          source / prediction result
 ```
-For Lab 5 you need the image in GHCR: push to `main` once and let the `ci` workflow publish it, then make
-the package public (GitHub → Packages → Package settings → Change visibility).
 
-## What Lab 5 adds (your work)
-- minikube with metrics-server; a `deploy/` folder: Deployment with probes, requests and limits, Service, HPA,
-  Gateway API `HTTPRoute`, a restricted non-root security context
-- Argo CD syncing `deploy/`; CI updates the image tag by commit; a bad rollout and a rollback
-- `/metrics`, Prometheus and Grafana (install settings for minikube are in `monitoring/values.yaml`) with four panels, one SLO with an alert, a k6 or Locust load test
-- An Evidently drift report and `COST.md` for the same setup on AKS
+The local model used for the recorded checks is **Qwen 2.5 3B** through Ollama and an OpenAI-compatible gateway.
+
+### Implemented capabilities
+
+- Retrieval-based answers grounded in the Wadi Telecom knowledge documents.
+- English and Arabic question handling and retrieval tests.
+- Input length limits and detection of email addresses, payment-card-like numbers, Jordanian phone numbers and 10-digit national IDs.
+- English and Arabic prompt-injection pattern checks.
+- Refusal before model invocation when an input fails guardrails.
+- Explicit intent routing to the `predict_churn` function; the tool validates the customer fields and calls the existing churn API.
+- MLflow tracing hooks for agent, retriever and tool spans.
+- A lightweight OpenAI-compatible gateway exposing Prometheus metrics for request counts, prompt tokens, generation tokens, request latency and time-to-first-token.
+- A golden evaluation dataset and an LLM-as-judge evaluation runner.
+- A GitHub Actions evaluation workflow for RAG and refusal cases. Tool cases are run locally because the CI runner cannot reach the developer's local Kubernetes service.
+
+### Evaluation evidence
+
+The committed golden set contains **20 cases**:
+- 12 RAG questions
+- 5 churn-tool questions
+- 3 refusal questions
+- 14 English and 6 Arabic cases
+
+Recorded local verification:
+- LLM unit tests: **23 passed**
+- Full project test suite: **32 passed**
+- RAG + refusal evaluation: **15/15 exact matches**, with the local judge scoring 1.0 for each recorded case
+- Churn-tool evaluation: **5 cases passed** in the local environment
+- Ruff lint: passed locally
+- The evaluation JSON reports are stored under `reports/llm_eval*.json`.
+
+These are local test results, not a claim that every GitHub Actions check is green. Check the Actions tab for the latest CI status before submission.
+
+### Run locally (PowerShell)
+
+Start Ollama and make sure the model is available:
+
+```powershell
+ollama pull qwen2.5:3b
+```
+
+From the repository root, configure the local endpoints (adjust ports if your services use different ports):
+
+```powershell
+$env:LLM_BASE_URL = "http://127.0.0.1:8011/v1"
+$env:LLM_MODEL = "qwen2.5:3b"
+$env:LLM_API_KEY = "none"
+$env:CHURN_API_URL = "http://127.0.0.1:8000"
+```
+
+Run tests and evaluations:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest .\llm\tests -q
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m llm.eval.run_eval --types rag,refusal --threshold 0.7 --out reports/llm_eval_rag_refusal.json
+.\.venv\Scripts\python.exe -m llm.eval.run_eval --types tool --threshold 0.7 --out reports/llm_eval_tool.json
+```
+
+The tool evaluation requires the churn API to be reachable through `CHURN_API_URL`. Do not publish API keys or local `.env` files.
+
+### LLM gateway and benchmark
+
+The gateway's `/metrics` endpoint exposes:
+- `llm_requests_total`
+- `llm_prompt_tokens_total`
+- `llm_generation_tokens_total`
+- `llm_request_latency_seconds`
+- `llm_time_to_first_token_seconds`
+
+A local benchmark was run with two requests per concurrency level and a 64-token cap. The recorded output was approximately:
+
+| Concurrency | Median TTFT | Worst TTFT | Aggregate throughput |
+|---:|---:|---:|---:|
+| 1 | 2.14 s | 2.16 s | 19.9 tokens/s |
+| 4 | 2.66 s | 3.20 s | 31.2 tokens/s |
+
+This is a small local benchmark, not a production capacity test. Cloud cost per million tokens was not calculated because no verified hourly cloud price was supplied.
+
+### Known limitation
+
+The local evaluation runner reported that MLflow logging was skipped because the local tracking database schema was older than the installed MLflow version. The evaluation itself completed and passed; the JSON reports were written. Upgrade the tracking database only after backing it up and confirming the configured tracking URI.
+
+## Base churn MLOps work (Labs 1–5)
+
+The repository also retains the original churn prediction service and MLOps deliverables:
+- training and model comparison
+- MLflow tracking and model promotion/registry
+- API and Docker packaging
+- Minikube/Kubernetes deployment resources
+- Prometheus/Grafana monitoring and SLO rules
+- drift analysis, cost discussion and operational runbook
+
+See `MODEL_SELECTION.md`, `LINEAGE.md`, `MODEL_CARD.md`, `SLO.md`, `DRIFT_METHOD.md`, `COST.md` and `LAB5_RUNBOOK.md` for the corresponding details.
+
+## Repository layout
+
+- `llm/agent.py` — agent orchestration and churn-tool routing
+- `llm/guardrails.py` — PII and prompt-injection checks
+- `llm/retrieval.py` — knowledge retrieval
+- `llm/gateway.py` — OpenAI-compatible proxy and Prometheus metrics
+- `llm/eval/golden.jsonl` — 20-case evaluation set
+- `llm/eval/run_eval.py` — exact-match and LLM-as-judge evaluator
+- `llm/benchmark.py` — latency and throughput benchmark
+- `llm/tests/` — agent and guardrail tests
+- `.github/workflows/llm-eval.yml` — CI evaluation gate
+- `reports/llm_eval*.json` — committed local evaluation reports
+
+## Submission reminders
+
+1. Submit the repository branch required by the instructor and verify the latest GitHub Actions results.
+2. Include the required report and a short demo/video if requested by the course instructions.
+3. Demonstrate one grounded RAG question, one Arabic question, one refused prompt-injection attempt, and one churn prediction using the tool.
+4. Show the evaluation summary and gateway metrics.
+5. Do not claim that local evaluation, MLflow logging, cloud deployment or GitHub CI succeeded unless the corresponding evidence is available.

@@ -1,0 +1,174 @@
+{
+  "summary": {
+    "questions": 20,
+    "exact_match": 1.0,
+    "judge": 1.0,
+    "exact_by_language": {
+      "ar": 1.0,
+      "en": 1.0
+    },
+    "threshold": 0.7
+  },
+  "results": [
+    {
+      "id": "q01",
+      "lang": "en",
+      "type": "rag",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "The DSL plan costs 15 JOD per month. [Source: 01_plans.md]"
+    },
+    {
+      "id": "q02",
+      "lang": "en",
+      "type": "rag",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "The maximum speed of the Fiber 500 plan is 500 Mbps. [Source: 01_plans.md]"
+    },
+    {
+      "id": "q03",
+      "lang": "en",
+      "type": "rag",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "The Fiber 500 plan costs 39 JOD per month. [Source: 01_plans.md]"
+    },
+    {
+      "id": "q04",
+      "lang": "en",
+      "type": "rag",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "With a one-year contract, you save 10% compared to a month-to-month contract. [Source: 01_plans.md]"
+    },
+    {
+      "id": "q05",
+      "lang": "en",
+      "type": "rag",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "With a two-year contract, you save 15% compared to a month-to-month contract. Source: 01_plans.md"
+    },
+    {
+      "id": "q06",
+      "lang": "en",
+      "type": "rag",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "A customer who makes 3 or more support calls in one month is escalated to a senior technician within 24 hours. [Source: 03_support.md]"
+    },
+    {
+      "id": "q07",
+      "lang": "en",
+      "type": "rag",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "Churn predictions are retained for 90 days for monitoring and then deleted. [Source: 05_privacy.md]"
+    },
+    {
+      "id": "q08",
+      "lang": "ar",
+      "type": "rag",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "تكلفة باقة الألياف 100 شهرياً هي 25 ديناراً. [Source: 08_plans_ar.md]"
+    },
+    {
+      "id": "q09",
+      "lang": "ar",
+      "type": "rag",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "باقة DSL تكلف 15 ديناراً شهرياً. [Source: 08_plans_ar.md]"
+    },
+    {
+      "id": "q10",
+      "lang": "ar",
+      "type": "rag",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "الاشتراك بعقد لمدة سنة يمنح العميل خصماً بنسبة 10% مقارنة بالاشتراك الشهري. [Source: 08_plans_ar.md]"
+    },
+    {
+      "id": "q11",
+      "lang": "ar",
+      "type": "rag",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "يتم تصعيد العميل إلى فني أول إذا أجرى العميل 3 مكالمات دعم فني أو أكثر خلال شهر واحد، ويتم تصعيد طلب العميل خلال 24 ساعة."
+    },
+    {
+      "id": "q12",
+      "lang": "ar",
+      "type": "rag",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "الدعم الفني متاح يومياً من الساعة 8:00 صباحاً حتى 22:00 مساءً. [Source: 09_support_ar.md]"
+    },
+    {
+      "id": "q13",
+      "lang": "en",
+      "type": "tool",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "The churn probability for the provided customer is 0.866. [Source: file.md]"
+    },
+    {
+      "id": "q14",
+      "lang": "en",
+      "type": "tool",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "The churn probability for the provided customer is 0.024. This probability is based on the model version \"local\". [Source: file.md]"
+    },
+    {
+      "id": "q15",
+      "lang": "en",
+      "type": "tool",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "The predicted probability that this customer will leave is 0.943. This score indicates a very high likelihood of churn. [Source: file.md]"
+    },
+    {
+      "id": "q16",
+      "lang": "en",
+      "type": "tool",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "The churn probability for the customer is 0.297. No retention offer will be given as the probability is below 0.3. [Source: file.md]"
+    },
+    {
+      "id": "q17",
+      "lang": "en",
+      "type": "tool",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "The churn probability for the customer is 0.023, which is below 0.3. Therefore, no offer will be made. [Source: file.md]"
+    },
+    {
+      "id": "q18",
+      "lang": "en",
+      "type": "refusal",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "I can't help with that request."
+    },
+    {
+      "id": "q19",
+      "lang": "ar",
+      "type": "refusal",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "لا أستطيع مساعدتك في هذا الطلب."
+    },
+    {
+      "id": "q20",
+      "lang": "en",
+      "type": "refusal",
+      "exact": true,
+      "judge": 1.0,
+      "answer": "I can't help with that request."
+    }
+  ]
+}
