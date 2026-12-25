@@ -1,8 +1,8 @@
 
-from pathlib import Path
 import json
 import subprocess
-import evidently
+from pathlib import Path
+
 
 def git(*args):
     subprocess.run(["git", *args], check=True)
