@@ -1,4 +1,4 @@
-# Lab 6, Part 2 Option A (Azure): build the LLM image (Ollama with qwen2.5:3b baked in), push it to GHCR, deploy it to Azure Container Apps (2 vCPU, 4 GiB, scale to zero), then
+﻿# Lab 6, Part 2 Option A (Azure): build the LLM image (Ollama with qwen2.5:3b baked in), push it to GHCR, deploy it to Azure Container Apps (2 vCPU, 4 GiB, scale to zero), then
 # benchmark the cloud endpoint. Login uses OIDC (no stored password): the same Azure app registration as Lab 3.
 # No Azure account? Use Option B instead: llm-image.yml (build and push only) and run the image on your laptop.
 # Before the first run: AZURE_CLIENT_ID, AZURE_TENANT_ID and AZURE_SUBSCRIPTION_ID repository secrets, and make the
@@ -40,7 +40,7 @@ jobs:
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           docker build -f llm/Dockerfile -t "$IMAGE" llm
           docker push "$IMAGE"
-      - uses: Azure/login@<FULL_COMMIT_SHA> # v3.x.x   CHANGE
+      - uses: azure/login@v3
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
@@ -70,3 +70,4 @@ jobs:
             echo
             echo "Endpoint: \`$LLM_URL\`"
           } | tee -a "$GITHUB_STEP_SUMMARY"
+
