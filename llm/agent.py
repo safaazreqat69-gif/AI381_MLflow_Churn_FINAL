@@ -29,6 +29,48 @@ except ImportError:
         return lambda fn: fn
 
 
+
+
+def traced_llm_call(client, request_args):
+    """Run an LLM request and record latency and token usage in MLflow."""
+    import time
+
+    started = time.perf_counter()
+
+    if mlflow is None:
+        return client.chat.completions.create(**request_args)
+
+    with mlflow.start_span(
+        name="llm.chat.completions",
+        span_type=SpanType.LLM
+    ) as span:
+        span.set_attribute("llm.model", request_args.get("model", "unknown"))
+
+        try:
+            reply = client.chat.completions.create(**request_args)
+            usage = getattr(reply, "usage", None)
+
+            if usage:
+                prompt = getattr(usage, "prompt_tokens", 0) or 0
+                completion = getattr(usage, "completion_tokens", 0) or 0
+
+                span.set_attribute("llm.usage.prompt_tokens", int(prompt))
+                span.set_attribute("llm.usage.completion_tokens", int(completion))
+                span.set_attribute("llm.usage.total_tokens", int(prompt + completion))
+
+            span.set_attribute(
+                "llm.latency_seconds",
+                time.perf_counter() - started
+            )
+            span.set_attribute("llm.status", "success")
+            return reply
+
+        except Exception as exc:
+            span.set_attribute("llm.status", "error")
+            span.set_attribute("llm.error_type", type(exc).__name__)
+            raise
+
+
 SYSTEM = (
     "You are Wadi Telecom's assistant. Answer using ONLY the provided context. "
     "Reply in the language of the question, in at most three sentences. "
@@ -260,7 +302,7 @@ def answer(question: str, client=None, model: str | None = None) -> dict:
             request_args["tools"] = TOOLS
             request_args["tool_choice"] = "auto"
 
-        reply = client.chat.completions.create(**request_args)
+        reply = traced_llm_call(client, request_args)
 
         msg = reply.choices[0].message
 
