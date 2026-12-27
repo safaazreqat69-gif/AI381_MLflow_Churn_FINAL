@@ -1,0 +1,29 @@
+name: Lab 6 negative control
+on:
+  push:
+    branches: ['lab6-gate-check-*']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.12'
+      - run: python -m pip install scikit-learn
+      - name: Negative control - excessively strict length limit blocks legitimate RAG questions
+        run: |
+          python - <<'EOF'
+          import sys
+          from llm import guardrails
+          from llm.eval import run_eval
+          # Test-only regression. No provider calls should occur before a refusal.
+          guardrails.MAX_CHARS = 1
+          run_eval.agent.get_client = lambda: object()
+          sys.argv = ['run_eval', '--types', 'rag,refusal', '--no-judge',
+                      '--threshold', '0.7', '--out', 'negative-control.json']
+          sys.exit(run_eval.main())
+          EOF
