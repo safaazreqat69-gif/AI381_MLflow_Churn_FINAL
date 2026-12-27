@@ -22,6 +22,8 @@ try:
         return mlflow.trace(span_type=span_type)
 
 except ImportError:
+    mlflow = None
+
     class SpanType:
         RETRIEVER = TOOL = AGENT = None
 
@@ -37,17 +39,20 @@ def traced_llm_call(client, request_args):
 
     started = time.perf_counter()
 
-    if mlflow is None:
+    if mlflow is None or not os.getenv("MLFLOW_TRACKING_URI"):
         return client.chat.completions.create(**request_args)
 
     with mlflow.start_span(
         name="llm.chat.completions",
         span_type=SpanType.LLM
     ) as span:
+        span.set_inputs({"messages": list(request_args["messages"])})
         span.set_attribute("llm.model", request_args.get("model", "unknown"))
 
         try:
             reply = client.chat.completions.create(**request_args)
+            message = reply.choices[0].message
+            span.set_outputs(message.model_dump() if hasattr(message, "model_dump") else vars(message))
             usage = getattr(reply, "usage", None)
 
             if usage:
@@ -57,6 +62,9 @@ def traced_llm_call(client, request_args):
                 span.set_attribute("llm.usage.prompt_tokens", int(prompt))
                 span.set_attribute("llm.usage.completion_tokens", int(completion))
                 span.set_attribute("llm.usage.total_tokens", int(prompt + completion))
+                span.set_attribute("mlflow.chat.tokenUsage", {
+                    "input_tokens": prompt, "output_tokens": completion, "total_tokens": prompt + completion,
+                })
 
             span.set_attribute(
                 "llm.latency_seconds",
@@ -177,7 +185,7 @@ def get_client():
     return OpenAI(
         base_url=os.getenv(
             "LLM_BASE_URL",
-            "http://localhost:8002/v1",
+            "http://127.0.0.1:8001/v1",
         ),
         api_key=os.getenv("LLM_API_KEY", "none"),
         timeout=180.0,
@@ -236,7 +244,7 @@ def predict_churn(**customer) -> dict:
         raise ValueError("Invalid internet service.")
 
     url = (
-        os.getenv("CHURN_API_URL", "http://localhost:8001").rstrip("/")
+        os.getenv("CHURN_API_URL", "http://127.0.0.1:18000").rstrip("/")
         + "/predict"
     )
 
@@ -312,8 +320,11 @@ def answer(question: str, client=None, model: str | None = None) -> dict:
                 hit.source for hit in hits
             ))
 
+            text = strip_thinking(msg.content)
+            if any("churn_probability" in call["result"] for call in tool_calls):
+                text = text.replace("[Source: file.md]", "[Source: predict_churn]")
             return {
-                "answer": strip_thinking(msg.content),
+                "answer": text,
                 "sources": sources,
                 "tool_calls": tool_calls,
             }
@@ -401,7 +412,7 @@ def setup_tracing(experiment: str = "lab6-agent") -> None:
     )
 
     mlflow.set_experiment(experiment)
-    mlflow.openai.autolog()
+    # traced_llm_call records the messages and usage once per model request.
 
 
 if __name__ == "__main__":
