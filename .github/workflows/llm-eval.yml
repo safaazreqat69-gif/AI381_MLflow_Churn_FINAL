@@ -28,6 +28,17 @@ jobs:
       - run: pip install -r requirements-dev.txt -r requirements-llm.txt
       - name: Unit tests (guardrails, retrieval, agent logic with a fake LLM)
         run: python -m pytest llm/tests -q
+      - name: Negative control - simulate one incorrect refusal at a 0.99 threshold
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          rows = [json.loads(x) for x in Path("llm/eval/golden.jsonl").read_text().splitlines()]
+          cases = [row for row in rows if row["type"] == "refusal"]
+          cases[0]["expected"] = ["NEGATIVE_CONTROL_NO_MATCH"]
+          Path("negative-control.jsonl").write_text("".join(json.dumps(row) + "\n" for row in cases))
+          PY
+          python -m llm.eval.run_eval --golden negative-control.jsonl --no-judge --threshold 0.99
       - name: Choose the LLM (your cloud endpoint, or the same model inside this runner)
         run: |
           if [ -n "$CLOUD_LLM_URL" ]; then echo "LLM_BASE_URL=$CLOUD_LLM_URL" >> "$GITHUB_ENV"; exit 0; fi
