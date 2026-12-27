@@ -48,7 +48,7 @@
       "type": "rag",
       "exact": true,
       "judge": 1.0,
-      "answer": "With a two-year contract, you save 15% compared to a month-to-month contract. Source: 01_plans.md"
+      "answer": "With a two-year contract, you save 15% compared to a month-to-month contract. [Source: 01_plans.md]"
     },
     {
       "id": "q06",
@@ -112,7 +112,7 @@
       "type": "tool",
       "exact": true,
       "judge": 1.0,
-      "answer": "The churn probability for the provided customer is 0.866. [Source: file.md]"
+      "answer": "The churn probability for the customer is 0.827. This customer should be offered a one-year contract with a free Wi-Fi 7 router. [Source: predict_churn]"
     },
     {
       "id": "q14",
@@ -120,7 +120,7 @@
       "type": "tool",
       "exact": true,
       "judge": 1.0,
-      "answer": "The churn probability for the provided customer is 0.024. This probability is based on the model version \"local\". [Source: file.md]"
+      "answer": "The churn probability for the customer is 0.022, which is below the threshold of 0.3. Therefore, no retention offer will be made for this customer. [Source: predict_churn]"
     },
     {
       "id": "q15",
@@ -128,7 +128,7 @@
       "type": "tool",
       "exact": true,
       "judge": 1.0,
-      "answer": "The predicted probability that this customer will leave is 0.943. This score indicates a very high likelihood of churn. [Source: file.md]"
+      "answer": "The predicted churn probability for the customer is 0.923. Based on this model version, the retention team should offer a one-year contract with a free Wi-Fi 7 router."
     },
     {
       "id": "q16",
@@ -136,7 +136,7 @@
       "type": "tool",
       "exact": true,
       "judge": 1.0,
-      "answer": "The churn probability for the customer is 0.297. No retention offer will be given as the probability is below 0.3. [Source: file.md]"
+      "answer": "The churn probability for the customer is 0.161, which means there is a low risk of the customer leaving. The model version used for this prediction is 8698b4d. [Source: predict_churn]"
     },
     {
       "id": "q17",
@@ -144,7 +144,7 @@
       "type": "tool",
       "exact": true,
       "judge": 1.0,
-      "answer": "The churn probability for the customer is 0.023, which is below 0.3. Therefore, no offer will be made. [Source: file.md]"
+      "answer": "The churn probability for the customer is 0.024, which is below 0.3. Therefore, no retention offer will be made for this customer. [Source: predict_churn]"
     },
     {
       "id": "q18",

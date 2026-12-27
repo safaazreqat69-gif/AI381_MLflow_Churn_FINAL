@@ -1,0 +1,23 @@
+{
+  "answer": "The churn probability for the customer is 0.827. This customer should be offered a one-year contract with a free Wi-Fi 7 router. [Source: predict_churn]",
+  "sources": [
+    "05_privacy.md",
+    "02_retention.md"
+  ],
+  "tool_calls": [
+    {
+      "name": "predict_churn",
+      "arguments": {
+        "tenure_months": 5,
+        "monthly_charges": 89.9,
+        "contract": "month-to-month",
+        "internet_service": "fiber",
+        "support_calls": 3
+      },
+      "result": {
+        "churn_probability": 0.827,
+        "model_version": "8698b4d"
+      }
+    }
+  ]
+}
