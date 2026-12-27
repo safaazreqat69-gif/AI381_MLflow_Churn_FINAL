@@ -96,3 +96,34 @@ The constrained CPU and memory configuration limits parallel inference performan
 
 Actual deployment costs depend on the selected Azure region, compute configuration, active hours, storage, networking and monitoring.
 
+
+## Final Verified Option B Benchmark
+
+This verified run supersedes the earlier cloud-size measurements.
+
+- Model: Qwen 2.5 3B
+- Image: ghcr.io/safaazreqat69-gif/ai381_mlflow_churn_final-llm:89225bb
+- Verified image digest: sha256:e5732d4bd3a9a57992e2318372f39f9c279669a70101d5afcc7fed989504a8e4
+- CPU: 2 vCPU
+- Memory: 4 GiB
+- Cold start to API readiness: 5.529 seconds (excluding image pull)
+- Requests per concurrency level: 4
+- Maximum generated tokens: 32
+- Assumed hourly compute cost: $0.216
+
+| Environment | Concurrency | Median TTFT | Worst TTFT | Tokens/s | Cost per 1M tokens |
+|---|---:|---:|---:|---:|---:|
+| Laptop reference | 1 | 2.14 s | 2.16 s | 19.9 | $3.02 |
+| Verified cloud-size | 1 | 0.31 s | 0.88 s | 1.8 | $32.48 |
+| Verified cloud-size | 4 | 22.60 s | 37.00 s | 2.1 | $29.25 |
+
+The laptop and cloud-size runs used different request counts and token limits.
+The comparison is indicative. Higher concurrency increased aggregate throughput
+but substantially increased waiting time.
+
+Costs are estimates calculated using the benchmark's unrounded throughput.
+
+[Verified benchmark report](reports/lab6_optionB_verified.txt)
+
+[Successful GitHub Actions image build](https://github.com/safaazreqat69-gif/AI381_MLflow_Churn_FINAL/actions/runs/51858437721)
+
