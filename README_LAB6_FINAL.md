@@ -79,15 +79,16 @@ Start Ollama and make sure the model is available:
 
 ```powershell
 ollama pull qwen2.5:3b
+python -m llm.gateway  # leave this terminal running
 ```
 
 From the repository root, configure the local endpoints (adjust ports if your services use different ports):
 
 ```powershell
-$env:LLM_BASE_URL = "http://127.0.0.1:8011/v1"
+$env:LLM_BASE_URL = "http://127.0.0.1:8001/v1"
 $env:LLM_MODEL = "qwen2.5:3b"
 $env:LLM_API_KEY = "none"
-$env:CHURN_API_URL = "http://127.0.0.1:8000"
+$env:CHURN_API_URL = "http://127.0.0.1:18000"
 ```
 
 Run tests and evaluations:
@@ -111,18 +112,17 @@ The gateway's `/metrics` endpoint exposes:
 - `llm_request_latency_seconds`
 - `llm_time_to_first_token_seconds`
 
-A local benchmark was run with two requests per concurrency level and a 64-token cap. The recorded output was approximately:
+See [COST.md](COST.md) for paired measurements. The [Grafana capture](Screenshots/Lab6/graphs.png) shows a local Docker Prometheus instance scraping the gateway every 5 seconds through host.docker.internal:8001. The Lab 5 cluster was offline. For Minikube, use monitoring/values-llm.yaml and import [the combined dashboard](monitoring/dashboard.json), selecting Prometheus.
 
-| Concurrency | Median TTFT | Worst TTFT | Aggregate throughput |
-|---:|---:|---:|---:|
-| 1 | 2.14 s | 2.16 s | 19.9 tokens/s |
-| 4 | 2.66 s | 3.20 s | 31.2 tokens/s |
+### Agent evidence
 
-This is a small local benchmark, not a production capacity test. Cloud cost per million tokens was not calculated because no verified hourly cloud price was supplied.
+The [full run](reports/llm_eval.json) scored 20/20 on substring matching and 1.0 on the normalized judge metric. Separate subset reports reflect earlier runs. A match on "0." alone cannot establish a real API call. The [tool span](Screenshots/Lab6/tool.png) and [agent response](Screenshots/Lab6/agent.json) show the returned probability of 0.827. The [bilingual examples](Screenshots/Lab6/examples.json) also show input rejections.
 
-### Known limitation
+A fresh MLflow store recorded the [agent trace](Screenshots/Lab6/agenttrace.png), [model messages](Screenshots/Lab6/usage.png) and [usage attributes](Screenshots/Lab6/tokens.png). The two calls used 528 + 60 and 617 + 39 tokens respectively, or 1,244 total. Start an MLflow server on port 5001, set MLFLOW_TRACKING_URI to http://127.0.0.1:5001 and run the q13 prompt from the golden set with python -m llm.agent.
 
-The local evaluation runner reported that MLflow logging was skipped because the local tracking database schema was older than the installed MLflow version. The evaluation itself completed and passed; the JSON reports were written. Upgrade the tracking database only after backing it up and confirming the configured tracking URI.
+### Evaluation gate
+
+CI checks retrieval and refusal cases at 0.70. This allows occasional variations in phrasing while blocking a drop below 70% in either metric. The [negative control](https://github.com/safaazreqat69-gif/AI381_MLflow_Churn_FINAL/actions/runs/52135974295) simulates a mismatch in a temporary copy of three refusal cases. Two matches out of three fall below 0.99. The original golden set is unchanged.
 
 ## Base churn MLOps work (Labs 1–5)
 
